@@ -16,6 +16,19 @@ It runs over **WebRTC browser sessions** and, with a carrier SIP trunk configure
 
 > **Status:** working prototype, not a production service and not validated with real farmers. Built on the [Murf LiveKit starter](https://github.com/murf-ai/murf-livekit-starter) — most frontend UI components come from that starter; the domain agents, tools, Marathi prompts, farmer memory, telephony variants, and analytics dashboard were added for this project.
 
+
+## Who would actually use this — my deployment thinking
+
+I built this to explore one question: can a farmer who is not comfortable reading an app get a useful answer by simply talking, in Marathi, on a phone? The prototype answers that part. But I don't think farmers would discover and call a standalone AI number on their own — they already ask the input dealer, the commission agent, WhatsApp groups, the KVK, or the free Kisan Call Centre (1800-180-1551). Information is not the bottleneck; trust, distribution, and who pays are.
+
+So the deployment model I have in mind is not direct-to-farmer:
+
+- **Outbound first.** Farmers are unlikely to call an AI for advice, but an alert call — "heavy rain tomorrow in Yavatmal, don't spray today" — reaches them at the moment it matters. That is why this repo has an outbound telephony agent alongside the inbound one.
+- **Through an institution.** An FPO, cooperative bank, input company, or agriculture department already has the farmer list and their trust. They would pay for a Marathi voice layer that handles routine questions at scale, with human experts taking the hard cases through escalation. The farmer never has to "adopt" anything.
+- **Missed-call entry.** A farmer gives a missed call (free) and the system calls back — no app, no smartphone, no cost to the farmer. This is how rural phone services are actually used.
+
+What this repo is, then, is the interface layer of that system: the conversation, the tools, the memory, and the handoffs, built and tested end to end. The distribution and trust layer is an organisational problem, and I would rather name it honestly than pretend a demo link solves it.
+
 ---
 
 ## Technical Highlights
