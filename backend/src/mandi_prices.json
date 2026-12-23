@@ -3,7 +3,7 @@
   "commodities": {
     "cotton": {
       "name_mr": "कापूस",
-      "msp": 6620,
+      "msp": 7710,
       "districts": {
         "Yavatmal": {
           "mandi_name": "Yavatmal APMC",
@@ -33,7 +33,7 @@
     },
     "soybean": {
       "name_mr": "सोयाबीन",
-      "msp": 4892,
+      "msp": 5328,
       "districts": {
         "Yavatmal": {
           "mandi_name": "Yavatmal APMC",
@@ -63,7 +63,7 @@
     },
     "tur": {
       "name_mr": "तूर डाळ",
-      "msp": 7550,
+      "msp": 8000,
       "districts": {
         "Yavatmal": {
           "mandi_name": "Yavatmal APMC",
@@ -98,28 +98,30 @@
       "min_price": 6800,
       "max_price": 7350,
       "modal_price": 7100,
-      "msp_reference": 6620
+      "msp_reference": 7710
     },
     "Amravati": {
       "mandi_name": "Amravati APMC",
       "min_price": 6750,
       "max_price": 7280,
       "modal_price": 7050,
-      "msp_reference": 6620
+      "msp_reference": 7710
     },
     "Akola": {
       "mandi_name": "Akola APMC",
       "min_price": 6900,
       "max_price": 7400,
       "modal_price": 7200,
-      "msp_reference": 6620
+      "msp_reference": 7710
     },
     "Wardha": {
       "mandi_name": "Wardha APMC",
       "min_price": 6700,
       "max_price": 7250,
       "modal_price": 7000,
-      "msp_reference": 6620
+      "msp_reference": 7710
     }
-  }
+  },
+  "msp_season": "2025-26",
+  "data_note": "Mandi prices are a static snapshot (see last_updated), not live market data. MSP values are the official 2025-26 rates. Verify current prices at the APMC before selling."
 }

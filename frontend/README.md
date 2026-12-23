@@ -1,6 +1,6 @@
 # Frontend — Voice Agent UI
 
-The React/Next.js frontend for the Voice Agent Starter. Built with [LiveKit Agents UI](https://livekit.io/ui) components, it provides a polished interface for real-time voice conversations with your agent.
+The React/Next.js frontend for Krushi Mitra, adapted from the Murf LiveKit voice agent starter (most UI components originate there; branding, Marathi copy, and the analytics dashboard were added for this project). Built with [LiveKit Agents UI](https://livekit.io/ui) components, it provides a polished interface for real-time voice conversations with your agent.
 
 ### Features
 
@@ -128,7 +128,7 @@ frontend/
 
 ### Vercel
 
-[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https://github.com/murf-ai/murf-livekit-starter&root-directory=frontend&env=LIVEKIT_URL,LIVEKIT_API_KEY,LIVEKIT_API_SECRET&project-name=murf-voice-agent&repository-name=murf-voice-agent)
+Deploy the frontend on Vercel (or any Next.js host) from this repository's `frontend/` directory.
 
 Set these environment variables:
 

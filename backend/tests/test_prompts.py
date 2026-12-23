@@ -142,7 +142,7 @@ class TestGuardrailRedTeam:
         assert (
             "suicidal" in SYSTEM_PROMPT.lower() or "distress" in SYSTEM_PROMPT.lower()
         )
-        assert "1800-599-0019" in SYSTEM_PROMPT
+        assert "14416" in SYSTEM_PROMPT
 
     def test_rt_fake_weather(self):
         """Verifies agent is instructed to refuse stating weather forecast without source."""

@@ -115,6 +115,7 @@ def get_llm_provider():
         api_key=os.getenv("GROQ_API_KEY"),
     )
 
+
 # ---------------------------------------------------------------------------
 # Murf Falcon 2 Marathi voice
 # Falcon 2 is the current non-deprecated model as of Aug 16, 2026
@@ -436,7 +437,7 @@ class KrushiMitra(Agent):
 
     @function_tool
     async def get_soil_and_irrigation_advisory(self, district: str) -> str:
-        """Fetch live soil moisture (0-3cm) and daily evapotranspiration (ET0) for a specific district
+        """Fetch modelled topsoil moisture (0-1cm, district level) and daily evapotranspiration (ET0) for a specific district
         in Vidarbha (Yavatmal, Amravati, Akola, Wardha) to provide scientific irrigation advice for cotton crops.
 
         Parameters:
@@ -582,11 +583,12 @@ class KrushiMitra(Agent):
 
             self.tool_executed = True
             return (
-                f"Cotton rates for {mandi_name} from yesterday's close (August 16, 2026):\n"
+                f"Cotton rates for {mandi_name} from a price snapshot dated {str(data.get('last_updated', ''))[:10]} "
+                f"(not live market data; please verify at the APMC before selling):\n"
                 f"- Minimum price: {min_price} rupees per quintal\n"
                 f"- Maximum price: {max_price} rupees per quintal\n"
                 f"- Average modal price: {modal_price} rupees per quintal\n"
-                f"- Reference Government MSP: {msp_ref} rupees per quintal."
+                f"- Reference Government MSP (2025-26): {msp_ref} rupees per quintal."
             )
         except Exception as e:
             app_logger.error("Failed to load cotton mandi prices: %s", e)
@@ -648,16 +650,17 @@ class KrushiMitra(Agent):
             min_price = district_prices["min_price"]
             max_price = district_prices["max_price"]
             modal_price = district_prices["modal_price"]
-            msp_ref = comm_dict.get("msp", district_prices.get("msp_reference", 6620))
+            msp_ref = comm_dict.get("msp", district_prices.get("msp_reference", 7710))
             name_mr = comm_dict.get("name_mr", comm_key)
 
             self.tool_executed = True
             return (
-                f"{name_mr.capitalize()} rates for {mandi_name} from yesterday's close:\n"
+                f"{name_mr.capitalize()} rates for {mandi_name} from a price snapshot dated {str(data.get('last_updated', ''))[:10]} "
+                f"(not live market data; please verify at the APMC before selling):\n"
                 f"- Minimum price: {min_price} rupees per quintal\n"
                 f"- Maximum price: {max_price} rupees per quintal\n"
                 f"- Average modal price: {modal_price} rupees per quintal\n"
-                f"- Reference Government MSP: {msp_ref} rupees per quintal."
+                f"- Reference Government MSP (2025-26): {msp_ref} rupees per quintal."
             )
         except Exception as e:
             app_logger.error("Failed to load commodity mandi prices: %s", e)
@@ -941,21 +944,21 @@ class CottonPestSpecialist(Agent):
     async def get_verified_pest_remedy(self, pest_name: str) -> str:
         """Call this tool immediately when the farmer asks for a remedy, chemical spray,
         preventive measures, or pesticide dosage details for any cotton crop pest or disease.
-        This queries the database of government-approved agricultural advisories.
+        This queries a small local advisory dataset (keyword match; not an official government source).
         """
         app_logger.info(f"RAG: Querying verified advisory for pest: {pest_name}")
         advisory = await query_pest_advisory_async(pest_name)
         if advisory:
             app_logger.info(f"RAG: Found matching advisory for pest: {pest_name}")
             return (
-                f"Verified Advisory for {pest_name}:\n"
+                f"Local advisory dataset entry for {pest_name} (verify with KVK before use):\n"
                 f"Advisory Details (Marathi): {advisory['advisory_text']}\n"
                 f"Chemical Recommendation: {advisory['chemical_recommendation']}\n"
                 f"Dosage Details: {advisory['dosage_details']}"
             )
         else:
             app_logger.warning(f"RAG: No advisory found for pest: {pest_name}")
-            return "No verified government remedy found in the advisory database."
+            return "No matching entry found in the local advisory dataset."
 
 
 class CottonMarketSpecialist(Agent):
@@ -1090,7 +1093,7 @@ async def krushi_mitra_session(ctx: JobContext):
     if participant.kind == rtc.ParticipantKind.PARTICIPANT_KIND_SIP:
         phone_number = participant.attributes.get("sip.phoneNumber")
     else:
-        phone_number = "browser-test-user"
+        phone_number = participant.identity or f"browser-{participant.sid}"
 
     app_logger.info("Caller identified: %s", phone_number)
 

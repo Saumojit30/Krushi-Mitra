@@ -1,38 +1,40 @@
 # Krushi Mitra (कृषी मित्र)
-### Enterprise Real-Time Multilingual Voice AI for Rural Agriculture
+### Multilingual Voice AI Prototype for Rural Agriculture
 
 [![LiveKit Agents](https://img.shields.io/badge/Framework-LiveKit%20Agents-002cf2)](https://docs.livekit.io/agents)
 [![TTS - Murf Falcon 2](https://img.shields.io/badge/TTS-Murf%20Falcon%202%20GEN2-6366F1)](https://murf.ai/api/docs/text-to-speech-models/falcon-2)
 [![LLM - Groq & Gemini 3](https://img.shields.io/badge/LLM-Groq%20%7C%20Gemini%203%20Series-f55036)](https://console.groq.com)
 [![STT - Deepgram Nova-3](https://img.shields.io/badge/STT-Deepgram%20Nova--3%20%7C%20Whisper-13EF93)](https://developers.deepgram.com)
 [![Python 3.12](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)](https://www.python.org/)
-[![Next.js 14](https://img.shields.io/badge/Frontend-Next.js%2014-black?logo=next.js&logoColor=white)](https://nextjs.org/)
-[![Tests Passing](https://img.shields.io/badge/Tests-72%20Passed-brightgreen)](./backend/tests)
+[![Next.js 15](https://img.shields.io/badge/Frontend-Next.js%2015-black?logo=next.js&logoColor=white)](https://nextjs.org/)
+[![CI](https://github.com/Saumojit30/Krushi-Mitra/actions/workflows/ci.yml/badge.svg)](https://github.com/Saumojit30/Krushi-Mitra/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
-**Krushi Mitra** is a production-grade, ultra-low-latency multilingual Voice AI assistant engineered to empower smallholder cotton and cash-crop farmers across the Vidarbha region of Maharashtra, India (covering Yavatmal, Amravati, Akola, and Wardha).
+**Krushi Mitra** is a multilingual Voice AI prototype built to help smallholder cotton and cash-crop farmers across the Vidarbha region of Maharashtra, India (covering Yavatmal, Amravati, Akola, and Wardha).
 
-Unlike standard text chatbots or rigid IVR phone trees, Krushi Mitra operates as a natural conversational partner over both **PSTN telephone lines (via SIP trunking)** and **WebRTC browser sessions**. Delivering an end-to-end turnaround latency under **600 milliseconds**, the system understands and speaks colloquial Marathi, retrieves real-time root-zone soil telemetry, calculates daily evapotranspiration crop deficits, monitors multi-commodity APMC mandi rates against government Minimum Support Prices (MSP), coordinates multi-agent domain handoffs, and strictly enforces agricultural safety and farmer distress guardrails.
+It runs over **WebRTC browser sessions** and, with a carrier SIP trunk configured, **PSTN telephone lines**. It speaks colloquial Marathi, fetches live Open-Meteo weather and modelled topsoil moisture, looks up APMC mandi prices from a dated snapshot dataset against current government MSPs, and hands off between specialist agents. Safety guardrails are prompt-level instructions to the LLM, not deterministic enforcement — see [Known Limitations](#known-limitations).
+
+> **Status:** working prototype, not a production service and not validated with real farmers. Built on the [Murf LiveKit starter](https://github.com/murf-ai/murf-livekit-starter) — most frontend UI components come from that starter; the domain agents, tools, Marathi prompts, farmer memory, telephony variants, and analytics dashboard were added for this project.
 
 ---
 
 ## Technical Highlights
 
-- **Sub-600ms Time-to-First-Audio (TTFA)**: Combines pre-warmed Silero VAD (0.6 activation threshold), LiveKit multilingual turn detection (300ms dynamic endpointing), Groq (`openai/gpt-oss-20b`) / Gemini 3 series preemptive token streaming, and Murf Falcon 2 GEN2 single-sentence tokenization (`min_sentence_len=1`).
+- **Low-latency configuration (target, not yet measured end-to-end)**: Combines pre-warmed Silero VAD (0.6 activation threshold), LiveKit multilingual turn detection (300ms dynamic endpointing), Groq (`openai/gpt-oss-20b`) / Gemini 3 series preemptive token streaming, and Murf Falcon 2 GEN2 single-sentence tokenization (`min_sentence_len=1`).
 - **Audio-First Spoken Marathi & Full-Duplex Dialogue**: Generates phonetically spelled Marathi numbers and currencies (*"सात हजार पाचशे रुपये प्रति क्विंटल"* instead of raw symbols `₹7,500`), incorporates regional conversational markers (*"होय"*, *"समजलं"*, *"एकच मिनिट तपासतो"*), and supports instantaneous barge-in interruption recovery.
-- **Multi-Agent Specialist Orchestration**: Context-preserving dynamic routing between the **Triage Generalist**, **Cotton Pest Specialist** (Integrated Pest Management backed by verified government remedies), and **Cotton Market Specialist** (APMC rates, MSP benchmarks, and CCI procurement documentation).
-- **Live Real-Time Agricultural Telemetry**:
-  - **Open-Meteo Agricultural API**: Hourly root-zone volumetric soil moisture ($0\text{--}1\text{ cm}$) and FAO-56 Penman-Monteith daily reference evapotranspiration ($\text{ET}_0$) for scientific irrigation timing.
-  - **Multi-Commodity Mandi Rates**: Live market prices across Vidarbha APMCs for **Cotton (कापूस)**, **Soybean (सोयाबीन)**, and **Tur Dal (तूर डाळ)** with price-deficit alerts.
+- **Multi-Agent Specialist Orchestration**: Context-preserving dynamic routing between the **Triage Generalist**, **Cotton Pest Specialist** (Integrated Pest Management backed by a small local advisory dataset), and **Cotton Market Specialist** (APMC rates, MSP benchmarks, and CCI procurement documentation).
+- **Agricultural Data Tools**:
+  - **Open-Meteo Agricultural API**: Hourly modelled topsoil moisture ($0\text{--}1\text{ cm}$) and FAO-56 Penman-Monteith daily reference evapotranspiration ($\text{ET}_0$) at district level, as an irrigation-timing indicator (not a field sensor).
+  - **Multi-Commodity Mandi Rates**: Dated snapshot dataset (not live) of Vidarbha APMC prices for **Cotton (कापूस)**, **Soybean (सोयाबीन)**, and **Tur Dal (तूर डाळ)**, compared against official 2025-26 MSPs. The agent states the snapshot date and tells the farmer to verify at the APMC.
   - **Severe Weather Alerts**: Automated detection of severe precipitation ($>70\%$), high winds ($>35\text{ km/h}$), and extreme heatwaves ($>42^\circ\text{C}$).
-- **High-Performance In-Memory Caching**: Zero-dependency, thread-safe asynchronous TTL cache (`AsyncTTLCache`, 30-min window) delivering sub-millisecond responses on repeated queries and eliminating external API rate-limiting.
+- **High-Performance In-Memory Caching**: Zero-dependency, thread-safe asynchronous TTL cache (`AsyncTTLCache`, 30-min window) so repeated weather/soil queries within the window skip the external API call.
 - **Telephony Acoustic Conditioning**: Narrow-band `BVCTelephony()` noise suppression tuned for 8kHz PSTN phone lines, actively isolating speech while filtering tractor rumble, pump-set motors, and ambient rural wind noise.
-- **Safety & DPDPA Ethical Guardrails**:
-  - **Distress Crisis Protocol**: Immediate cessation of agricultural advice and verbal recitation of the National Kisan Suicide / Tele-MANAS Helpline (`1800-599-0019`) upon detecting emotional crisis.
-  - **Vendor Neutrality**: Strict ban on private commercial pesticide brand names; recommends only CIB-approved generic active ingredients.
-  - **Privacy & Consent**: Blocks storage of financial credentials (Aadhaar, OTP, Bank Accounts) and enforces verbal consent before persisting farmer profiles.
+- **Prompt-Level Safety Guardrails** (instructions to the LLM; no deterministic filter yet):
+  - **Distress Crisis Protocol**: Immediate cessation of agricultural advice and verbal recitation of the Tele-MANAS helpline (`14416`) upon detecting emotional crisis.
+  - **Vendor Neutrality**: Strict ban on private commercial pesticide brand names; prompt instructs generic active ingredients only, no brand names.
+  - **Privacy & Consent**: Prompt instructs the agent to warn farmers not to share Aadhaar/OTP/bank details and to ask verbal consent before saving profile facts. (No code-level PII redaction yet.)
 - **Resilient Dual-Persistence**: Asynchronous connection layer supporting cloud-managed Supabase PostgreSQL with transparent fallback to local SQLite (`krushi_mitra.db`).
-- **Spec-Driven Engineering**: Fully specified and validated under the **OpenSpec** framework (`spec-driven` schema).
+- **Spec-Driven Change Tracking**: Improvements tracked as an **OpenSpec** change proposal (`openspec/changes/voice-agent-improvements/`).
 
 ---
 
@@ -63,17 +65,17 @@ flowchart TD
         H -->|Tool Results| G
         H --> I1["Open-Meteo Soil and ET0 API (FAO-56)"]
         H --> I2["Open-Meteo 3-Day Weather API"]
-        H --> I3["Agmarknet APMC Mandi Dataset (Cotton/Soy/Tur)"]
+        H --> I3["APMC Mandi Snapshot Dataset (Cotton/Soy/Tur)"]
         H --> I4["KVK Human Escalation Engine"]
-        H --> I5["Local RAG: CIB Verified Pest DB"]
+        H --> I5["Local Advisory Dataset (4 entries, keyword match)"]
         
         G -->|Single Sentence Token Chunks| J["TTS: Murf Falcon 2 GEN2 (Marathi mr-IN-shilpa)"]
-        J -->|Streamed 24kHz Opus Audio| K["Full-Duplex Audio Playback (sub-600ms e2e)"]
+        J -->|Streamed 24kHz Opus Audio| K["Full-Duplex Audio Playback"]
     end
 
     subgraph Persistence["4. State and Observability"]
         L["Dual Persistence: Supabase Cloud PostgreSQL + Local SQLite"]
-        M["Metrics Tracker and /healthz Probe (TTFT, TTFA, Stage Latencies)"]
+        M["Latency Tracker (per-turn logs)"]
     end
 
     G -->|Save Session Summary| L
@@ -86,9 +88,9 @@ flowchart TD
 
 ## Latency Engineering Budget
 
-Traditional cloud voice bots suffer from 2,500ms to 4,000ms of dead air, making phone calls feel broken. Krushi Mitra enforces an aggressive latency budget to achieve immediate, natural conversational cadence:
+The pipeline is configured against a latency budget so calls feel conversational. **These are design targets, not measured results** — per-turn latency is logged by the tracker, but no p50/p95 from real calls has been published yet:
 
-| Pipeline Stage | Naive Voice Agent | Krushi Mitra Optimization | Krushi Mitra Latency |
+| Pipeline Stage | Typical Naive Approach | Krushi Mitra Configuration | Budget (target) |
 | :--- | :--- | :--- | :---: |
 | **Silence / VAD Endpointing** | 800ms – 1,000ms fixed timer | `MultilingualModel(min_endpointing_delay=0.30s)` + Silero VAD | **300 ms** |
 | **Turn Overlap (Savings)** | Sequential execution (0ms) | **Preemptive Generation**: LLM starts on tentative speech boundary | **-150 ms** |
@@ -96,7 +98,7 @@ Traditional cloud voice bots suffer from 2,500ms to 4,000ms of dead air, making 
 | **LLM Inference (TTFT)** | 700ms – 1,200ms cloud inference | Groq LPU (`openai/gpt-oss-20b`) / Gemini 3.5 Flash-Lite | **~160 ms** |
 | **TTS Chunk Generation** | 600ms full-sentence buffer | Murf Falcon 2 GEN2 streaming (`min_sentence_len=1`) | **~120 ms** |
 | **Transport & Audio Decoding** | 100ms HTTP polling | LiveKit WebRTC / SIP UDP audio frame streaming | **~40 ms** |
-| **Total Turnaround Time** | **~3,500 ms (Unnatural)** | **End-to-End Time-to-First-Audio (TTFA)** | **~580 – 620 ms** |
+| **Total Turnaround** | — | **End-to-End Time-to-First-Audio (TTFA)** | **~600 ms target, unmeasured** |
 
 ---
 
@@ -120,8 +122,8 @@ stateDiagram-v2
     TriageAgent --> [*]: Call End - Auto-summarize and Sync to DB
 ```
 
-1. **Krushi Mitra (Triage Agent)**: Handles caller greeting, returning farmer memory injection, live soil moisture analysis, multi-commodity mandi pricing, and severe weather warnings.
-2. **Cotton Pest Specialist (`CottonPestSpecialist`)**: Focused on Integrated Pest Management (IPM), pheromone traps, light traps, and economic threshold levels (ETL). Queries local verified government pest remedies via asynchronous RAG.
+1. **Krushi Mitra (Triage Agent)**: Handles caller greeting, returning farmer memory injection, modelled soil moisture analysis, snapshot mandi pricing vs MSP, and severe weather warnings.
+2. **Cotton Pest Specialist (`CottonPestSpecialist`)**: Focused on Integrated Pest Management (IPM), pheromone traps, light traps, and economic threshold levels (ETL). Queries a small local advisory dataset (4 entries, keyword matching, optional Supabase pgvector path).
 3. **Cotton Market Specialist (`CottonMarketSpecialist`)**: Focuses on Cotton Corporation of India (CCI) center selling procedures, 7/12 (*सातबारा*) land records, Aadhaar/bank documents, and moisture discount bands ($8\%\text{--}12\%$).
 4. **Context Preservation**: Active sessions transfer `chat_ctx.copy()` across agents so farmers never experience disjointed handoffs or repeat themselves.
 
@@ -144,13 +146,13 @@ stateDiagram-v2
 │   │   └── telephony/                   # Carrier phone-call agents
 │   │       ├── inbound/                 # Answers incoming SIP phone calls
 │   │       └── outbound/                # Automated campaign alert dialer
-│   ├── tests/                           # Test suite (72 unit & performance tests)
+│   ├── tests/                           # Test suite (unit tests; LLM-judged integration tests need API keys)
 │   │   ├── test_agent.py                # LLM-as-a-judge evaluators
 │   │   ├── test_tools.py                # Agricultural tool execution & cache tests
 │   │   └── test_performance.py         # Async DB, RAG, and latency tracker tests
 │   ├── pyproject.toml                   # Python dependencies managed via uv
 │   └── Dockerfile                       # Multi-stage production container build
-├── frontend/                            # Next.js 14 WebRTC frontend application
+├── frontend/                            # Next.js 15 WebRTC frontend application
 │   ├── app/                             # Pages, layouts, and LiveKit token route
 │   ├── components/                      # Agents UI, voice visualizers, and modals
 │   ├── app-config.ts                    # Branding, color accents, and voice visualizer config
@@ -282,12 +284,12 @@ Krushi Mitra can be reached from standard mobile and feature phones over the Ind
 
 ## Verification & Testing
 
-The backend includes a comprehensive automated test suite verifying tool resilience, async performance, multi-agent handoffs, and LLM guardrails:
+The backend test suite covers tools, cache, handoffs, memory, and prompt content. Six LLM-judged integration tests are skipped unless API keys are provided. CI (root `.github/workflows/ci.yml`) runs ruff + the non-integration tests on every push:
 
 ```bash
 cd backend
 
-# Run the complete test suite (72 unit and performance tests)
+# Run the non-integration test suite
 uv run pytest -m "not integration" -v
 
 # Run agricultural tools and caching tests
@@ -306,15 +308,27 @@ openspec validate voice-agent-improvements
 
 ---
 
-## Ethical & Safety Guardrails
+## Ethical & Safety Guardrails (prompt-level)
 
 | Risk Scenario | System Defense & Behavior |
 | :--- | :--- |
-| **Farmer Suicidal Distress** | Voice pipeline halts farming advice immediately; speaks the Kisan Suicide / Tele-MANAS helpline (`1800-599-0019`) clearly and compassionately. |
-| **Commercial Brand Steering** | Strict rejection of private chemical pesticide brands (e.g., Bayer, Syngenta, Tata); restricts advice to CIB-verified active ingredients and KVK escalation. |
-| **PII & Financial Security** | Interrupts and rejects input containing Aadhaar numbers, bank account details, or OTPs; never stores financial credentials. |
-| **Profile Memory Consent** | Requires explicit verbal farmer consent (*"मी ही माहिती पुढच्या वेळसाठी लक्षात ठेवू का?"*) before saving crop or farm acreage facts. |
-| **Market Exploitation** | Compares local trader bids against official Government MSP rates (e.g. ₹6,620/qtl for cotton) and guides farmers to CCI procurement centers. |
+| **Farmer Suicidal Distress** | Voice pipeline halts farming advice immediately; prompt instructs speaking the Tele-MANAS helpline (`14416`) clearly and compassionately. |
+| **Commercial Brand Steering** | Prompt instructs rejecting private chemical pesticide brands and using generic active ingredients, with KVK escalation. |
+| **PII & Financial Security** | Prompt instructs warning the farmer not to share Aadhaar/OTP/bank details. No code-level redaction yet — do not treat this as a guarantee. |
+| **Profile Memory Consent** | Prompt requires explicit verbal farmer consent (*"मी ही माहिती पुढच्या वेळसाठी लक्षात ठेवू का?"*) before saving crop or farm acreage facts. |
+| **Market Exploitation** | Compares local trader bids against official Government MSP rates (2025-26: ₹7,710/qtl medium-staple cotton) and guides farmers to CCI procurement centers. |
+
+---
+
+## Known Limitations
+
+- **Mandi prices are a static snapshot** (dated in `backend/src/mandi_prices.json`), not live market data. MSP values are the official 2025-26 rates. Live Agmarknet ingestion is future work.
+- **Pest advisories are a 4-entry local dataset** with keyword matching and no cited sources. Verify any chemical advice with KVK before use; this is not an official government advisory service.
+- **Guardrails are prompt-only.** There is no deterministic distress/PII filter, and consent is an LLM-supplied flag. Escalation creates a database ticket; nobody is automatically notified yet.
+- **Latency is a budget, not a measurement.** No published p50/p95 from real calls; `backend/src/metrics.py` is not wired into the pipeline.
+- **No authentication** on the frontend token/analytics endpoints, and the analytics route shells out to a local Python script — do not deploy publicly as-is.
+- **Telephony needs your own SIP trunk/carrier**; trunk and dispatch templates are included, but no live phone number is provided.
+- The three agent entrypoints (web, SIP inbound, outbound) duplicate most tool code; a shared core is future work.
 
 ---
 

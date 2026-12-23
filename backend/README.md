@@ -1,6 +1,6 @@
 # Krushi Mitra — Backend Voice AI Service
 
-The Python backend for **Krushi Mitra** (कृषी मित्र), a production-grade, ultra-low-latency multilingual Voice AI advisory service for cotton and cash-crop farmers in the Vidarbha region of Maharashtra, India.
+The Python backend for **Krushi Mitra** (कृषी मित्र), a multilingual Voice AI advisory prototype for cotton and cash-crop farmers in the Vidarbha region of Maharashtra, India.
 
 Built on the [LiveKit Agents SDK](https://docs.livekit.io/agents), it connects Murf Falcon 2 GEN2 streaming Marathi TTS, Deepgram Nova-3 multilingual STT, and fast LLM inference (Groq / Google Gemini 3 series) into a full-duplex conversational voice pipeline.
 
@@ -16,7 +16,7 @@ Built on the [LiveKit Agents SDK](https://docs.livekit.io/agents), it connects M
                      (mr-IN-shilpa voice)              │
                                                        ├──► [Open-Meteo Weather API]
                                                        ├──► [APMC Mandi Price Dataset]
-                                                       ├──► [CIB Pest Advisory RAG]
+                                                       ├──► [Local Pest Advisory Dataset]
                                                        └──► [Supabase / SQLite Memory]
 ```
 
@@ -93,7 +93,7 @@ uv run python src/agent.py start
 All agent prompts and specialized roles live in [`src/prompts.py`](src/prompts.py) and [`src/agent.py`](src/agent.py):
 
 1. **Krushi Mitra (Triage Generalist)**: Initial caller greeting, returning farmer profile recognition, weather forecasts, and APMC mandi rates.
-2. **Cotton Pest Specialist (`CottonPestSpecialist`)**: Integrated Pest Management (IPM), pheromone traps, and CIB-verified government remedy lookup (`get_verified_pest_remedy`).
+2. **Cotton Pest Specialist (`CottonPestSpecialist`)**: Integrated Pest Management (IPM), pheromone traps, and local advisory dataset lookup (`get_verified_pest_remedy`).
 3. **Cotton Market Specialist (`CottonMarketSpecialist`)**: Cotton Corporation of India (CCI) center selling procedures, 7/12 land records, Aadhaar/bank documents, and moisture discount bands.
 
 ---
@@ -106,7 +106,7 @@ The agent uses autonomous function-calling tools:
 - `get_last_call_summary`: Retrieves the previous conversation context for returning callers.
 - `get_weather_forecast`: Queries real-time 3-day precipitation probability and temperatures from Open-Meteo.
 - `get_cotton_mandi_prices`: Retrieves APMC cotton rates (Yavatmal, Amravati, Akola, Wardha) with MSP benchmarks.
-- `get_verified_pest_remedy`: RAG query matching pest symptoms against official CIB agricultural advisories.
+- `get_verified_pest_remedy`: Keyword lookup of pest symptoms against a small local advisory dataset (4 entries; optional Supabase pgvector path). Not an official government source.
 - `create_escalation`: Generates an escalation ticket to a human KVK agricultural officer.
 - `handoff_to_pest_specialist` / `handoff_to_market_specialist` / `handoff_to_triage`: Seamless domain handoffs.
 

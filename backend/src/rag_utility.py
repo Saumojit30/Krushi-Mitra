@@ -99,7 +99,7 @@ def query_pest_advisory_local(query_text: str) -> Optional[dict[str, Any]]:
 
 
 def query_pest_advisory(query_text: str) -> Optional[dict[str, Any]]:
-    """Queries verified crop advisories database (synchronous entrypoint)."""
+    """Queries the local crop advisory dataset (synchronous entrypoint)."""
     if SUPABASE_URL and SUPABASE_KEY and GOOGLE_API_KEY:
         try:
             embedding = get_gemini_embedding(query_text)

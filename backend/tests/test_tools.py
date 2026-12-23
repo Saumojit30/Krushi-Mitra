@@ -24,7 +24,8 @@ async def test_mandi_price_lookup():
     res = await agent.get_cotton_mandi_prices("Yavatmal")
     assert "Cotton rates for Yavatmal APMC" in res
     assert "Average modal price: 7100" in res
-    assert "MSP: 6620" in res
+    assert "MSP (2025-26): 7710" in res
+    assert "not live market data" in res
 
     # Test valid district Wardha (case insensitive)
     res = await agent.get_cotton_mandi_prices("wardha")

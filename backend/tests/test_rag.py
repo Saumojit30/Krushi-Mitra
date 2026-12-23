@@ -30,10 +30,10 @@ async def test_specialist_rag_tool():
 
     # Check valid pest match
     result = await pest.get_verified_pest_remedy("pink bollworm")
-    assert "Verified Advisory for pink bollworm" in result
+    assert "Local advisory dataset entry for pink bollworm" in result
     assert "Emamectin" in result
     assert "4 grams per 10 liters" in result
 
     # Check invalid pest match
     result_invalid = await pest.get_verified_pest_remedy("apple infestation")
-    assert "No verified government remedy found" in result_invalid
+    assert "No matching entry found in the local advisory dataset" in result_invalid
