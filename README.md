@@ -88,7 +88,7 @@ flowchart TD
 
 ## Latency Engineering Budget
 
-The pipeline is configured against a latency budget so calls feel conversational. **These are design targets, not measured results** — per-turn latency is logged by the tracker, but no p50/p95 from real calls has been published yet:
+The pipeline is configured against a latency budget so calls feel conversational. **These are design targets, not measured results.** Measurement is wired: `backend/src/latency.py` collects LiveKit's per-turn metrics (end-of-utterance delay, LLM TTFT, TTS TTFB) in all three agents and logs a `LATENCY_SUMMARY` line with p50/p95 when a call ends. The first measured call's numbers will replace this budget table:
 
 | Pipeline Stage | Typical Naive Approach | Krushi Mitra Configuration | Budget (target) |
 | :--- | :--- | :--- | :---: |
@@ -325,7 +325,7 @@ openspec validate voice-agent-improvements
 - **Mandi prices are a static snapshot** (dated in `backend/src/mandi_prices.json`), not live market data. MSP values are the official 2025-26 rates. Live Agmarknet ingestion is future work.
 - **Pest advisories are a 4-entry local dataset** with keyword matching and no cited sources. Verify any chemical advice with KVK before use; this is not an official government advisory service.
 - **Guardrails are prompt-only.** There is no deterministic distress/PII filter, and consent is an LLM-supplied flag. Escalation creates a database ticket; nobody is automatically notified yet.
-- **Latency is a budget, not a measurement.** No published p50/p95 from real calls; `backend/src/metrics.py` is not wired into the pipeline.
+- **Latency numbers are still a budget.** Measurement is wired (`backend/src/latency.py`, p50/p95 logged per call), but no measured p50/p95 from a real call has been published yet.
 - **No authentication** on the frontend token/analytics endpoints, and the analytics route shells out to a local Python script — do not deploy publicly as-is.
 - **Telephony needs your own SIP trunk/carrier**; trunk and dispatch templates are included, but no live phone number is provided.
 - The three agent entrypoints (web, SIP inbound, outbound) duplicate most tool code; a shared core is future work.

@@ -36,6 +36,7 @@ from livekit.agents import (
 from livekit.plugins import murf, noise_cancellation, silero
 from livekit.plugins.turn_detector.multilingual import MultilingualModel
 
+from latency import attach_latency_collector
 from prompts import MARKET_SPECIALIST_PROMPT, PEST_SPECIALIST_PROMPT, SYSTEM_PROMPT
 from rag_utility import query_pest_advisory
 
@@ -1176,6 +1177,7 @@ async def outbound_agent(ctx: JobContext):
 
     # Link session and ctx back to the agent instance
     agent_instance._lk_session = session
+    attach_latency_collector(session)
     agent_instance._lk_ctx = ctx
 
     # 4. Start the session while the phone is ringing

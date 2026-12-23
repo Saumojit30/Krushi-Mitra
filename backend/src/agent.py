@@ -26,6 +26,7 @@ from livekit.plugins import deepgram, google, murf, noise_cancellation, silero
 from livekit.plugins import openai as lk_openai  # Groq/OpenAI STT & LLM APIs
 from livekit.plugins.turn_detector.multilingual import MultilingualModel
 
+from latency import attach_latency_collector
 from logger import LatencyTracker
 from prompts import (
     AGENT_NAME,
@@ -1135,6 +1136,7 @@ async def krushi_mitra_session(ctx: JobContext):
 
     # Link session and ctx back to the agent instance for summaries and callbacks
     agent_instance._lk_session = session
+    attach_latency_collector(session)
     agent_instance._lk_ctx = ctx
 
     # 5. Start the session

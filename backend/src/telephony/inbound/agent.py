@@ -31,6 +31,7 @@ from livekit.agents import (
 from livekit.plugins import murf, noise_cancellation, silero
 from livekit.plugins.turn_detector.multilingual import MultilingualModel
 
+from latency import attach_latency_collector
 from prompts import (
     MARKET_SPECIALIST_PROMPT,
     PEST_SPECIALIST_PROMPT,
@@ -1102,6 +1103,7 @@ async def inbound_agent(ctx: JobContext):
         start_time=start_time,
     )
     agent_instance._lk_session = session
+    attach_latency_collector(session)
     agent_instance._lk_ctx = ctx
 
     await session.start(
