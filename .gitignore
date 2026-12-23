@@ -96,3 +96,6 @@ day*-latency-log.txt
 # ---- Local scratch notes & data ----
 interviewPrep/
 *.db
+
+# Graphify knowledge graph output (regenerable)
+graphify-out/
